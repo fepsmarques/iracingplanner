@@ -144,16 +144,16 @@ function vGuide(){
  const okS=s=>s.rk===1&&(!st.favOnly||st.fav[skey(s)])&&(!st.cat||s.cat===st.cat)&&(!st.cls.length||st.cls.includes(s.class))&&(!st.q||norm(s.name+s.cars.join()).includes(norm(st.q)));
  const M={};
  D.filter(okS).forEach(s=>{const x=stats(s),by={};
-  s.weeks.forEach(w=>{if(st.tracks[w.pkg]||!carOkW(s,w)||(st.ign&&ended(w)))return;(by[w.pkg]=by[w.pkg]||[]).push(w)});
-  Object.entries(by).forEach(([p,ws])=>{const un=!x.q&&x.n+new Set(ws.map(w=>w.w)).size>=x.req;const m=M[p]=M[p]||{n:0,it:[],un:0};m.n+=ws.length;if(un)m.un++;ws.forEach(w=>m.it.push({s,w,un}))})});
+  s.weeks.forEach(w=>{const ck=carOkW(s,w);if(st.tracks[w.pkg]||(!ck&&st.hc!==false)||(st.ign&&ended(w)))return;(by[w.pkg]=by[w.pkg]||[]).push({...w,ck})});
+  Object.entries(by).forEach(([p,ws])=>{const un=!x.q&&ws.every(w=>w.ck)&&x.n+new Set(ws.map(w=>w.w)).size>=x.req;const m=M[p]=M[p]||{n:0,it:[],un:0};m.n+=ws.length;if(un)m.un++;ws.forEach(w=>m.it.push({s,w,un}))})});
  const R=Object.entries(M).sort((a,b)=>(b[1].n-a[1].n)||(b[1].un-a[1].un)||a[0].localeCompare(b[0]));
- let h=bar(1)+`<div class="bar">${minCtl()}<label><input type="checkbox" id="ign" ${st.ign?'checked':''}> ignorar semanas anteriores</label></div>
+ let h=bar(1)+`<div class="bar">${minCtl()}<label><input type="checkbox" id="ign" ${st.ign?'checked':''}> ignorar semanas anteriores</label><label><input type="checkbox" id="hc" ${st.hc!==false?'checked':''}> tenho o carro</label></div>
  <div class="m" style="margin-bottom:8px">Pistas que você não tem e que aparecem em séries das quais você já tem o carro, da que mais se repete para a que menos se repete.</div>`;
  if(!R.length)return h+'<div class="card">Nenhuma pista pendente com esses filtros.</div>';
  h+='<div class="list"><div class="gr h"><div style="text-align:center">Qtde</div><div>Pista</div><div>Séries</div></div>';
  R.forEach(([p,m])=>{m.it.sort((a,b)=>a.s.name.localeCompare(b.s.name)||a.w.w-b.w.w);
   h+=`<div class="gr"><div class="qt">${m.n}</div><div><div class="t">${esc(p)}</div>${m.un?`<div class="m">completa a meta em ${m.un} série${m.un>1?'s':''}</div>`:''}</div>
-  <div>${m.it.map(({s,w,un})=>`<div>${nm(s)} (Semana ${w.w}) <span class="b">${s.class}</span>${un?'<span class="b ok">fecha a meta</span>':''}</div>`).join('')}</div></div>`});
+  <div>${m.it.map(({s,w,un})=>`<div>${nm(s)} (Semana ${w.w}) <span class="b">${s.class}</span>${w.ck?'':'<span class="b">sem o carro</span>'}${un?'<span class="b ok">fecha a meta</span>':''}</div>`).join('')}</div></div>`});
  return h+'</div>'}
 async function parseCalendar(lib,data){
  const doc=await lib.getDocument({data}).promise;
@@ -481,7 +481,7 @@ function draw0(keep){if(st.tab==='upd')st.tab='series';
  if(st.tab==='how'){}else if(st.tab!=='own'){bindBar();
   if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   const o=$('#only');if(o)o.onchange=e=>{st.only=e.target.checked;draw()};
-  const m=$('#min');if(m)m.onchange=e=>{st.min=Math.max(1,+e.target.value||8);save();draw()};const ig=$('#ign');if(ig)ig.onchange=e=>{st.ign=e.target.checked;draw()};const dr=$('#dr');if(dr)dr.onchange=e=>{st.useDrops=e.target.checked;save();draw()};document.querySelectorAll('[data-o]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-f],.rc'))return;const k=c.dataset.o;if(OPEN.has(k))OPEN.delete(k);else OPEN.add(k);draw()});document.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>{const k=b.dataset.r;if(b.checked)st.raced[k]=true;else delete st.raced[k];save();draw()});document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;if(st.fav[k])delete st.fav[k];else st.fav[k]=true;save();draw()});
+  const m=$('#min');if(m)m.onchange=e=>{st.min=Math.max(1,+e.target.value||8);save();draw()};const ig=$('#ign');if(ig)ig.onchange=e=>{st.ign=e.target.checked;draw()};const hc=$('#hc');if(hc)hc.onchange=e=>{st.hc=e.target.checked;draw()};const dr=$('#dr');if(dr)dr.onchange=e=>{st.useDrops=e.target.checked;save();draw()};document.querySelectorAll('[data-o]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-f],.rc'))return;const k=c.dataset.o;if(OPEN.has(k))OPEN.delete(k);else OPEN.add(k);draw()});document.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>{const k=b.dataset.r;if(b.checked)st.raced[k]=true;else delete st.raced[k];save();draw()});document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;if(st.fav[k])delete st.fav[k];else st.fav[k]=true;save();draw()});
   document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.week=+b.dataset.w;save();draw()})}
  else bindOwn()}const EN_P=[
 ['Calendário em uso:','Schedule in use:'],
@@ -518,7 +518,7 @@ function draw0(keep){if(st.tab==='upd')st.tab='series';
 ['falta correr e eu tenho','still to race and I own it'],['falta correr, mas falta pista ou carro','still to race, but a track or car is missing'],['já passou','already past'],
 ['Entram as séries em que você marcou ao menos uma semana como "corri" (aba Séries, abra a série e marque a caixa). A meta é semanas − Drops do PDF. Semanas que ainda não terminaram contam como disponíveis.','Series appear here once you have marked at least one week as "raced" (Series tab: open the series and tick the box). The goal is weeks − Drops from the PDF. Weeks that have not ended yet count as available.'],
 ['Pistas que você não tem e que aparecem em séries das quais você já tem o carro, da que mais se repete para a que menos se repete.','Tracks you do not own that appear in series whose car you already own, from the most frequent to the least frequent.'],
-['ignorar semanas anteriores','ignore past weeks'],['Qtde','Qty'],['Pista','Track'],['Nenhuma pista pendente com esses filtros.','No pending tracks with these filters.'],['fecha a meta','completes the goal'],
+['ignorar semanas anteriores','ignore past weeks'],['tenho o carro','I own the car'],['sem o carro','no car'],['Qtde','Qty'],['Pista','Track'],['Nenhuma pista pendente com esses filtros.','No pending tracks with these filters.'],['fecha a meta','completes the goal'],
 ['Aparecem todas as pistas e carros que o app conhece: os do calendário, os gratuitos, os da sua conta (ao importar) e os que você adicionar. Pistas por pacote (todas as configurações do mesmo circuito contam juntas). À direita: para carros, em quantas séries ele é usado; para pistas, em quantas semanas do calendário ela aparece e em quantas séries. Passe o mouse para ver quais séries. Os itens gratuitos já vêm marcados e não podem ser desmarcados.','All tracks and cars the app knows appear here: those in the schedule, the free ones, those from your account (when importing) and the ones you add. Tracks are per package (all layouts of the same circuit count together). On the right: for cars, in how many series it is used; for tracks, in how many weeks of the schedule it appears and in how many series. Hover to see which series. Free items come pre-marked and cannot be unmarked.'],
 ['Adicionar carro que não aparece','Add a car that is missing'],['Adicionar pista que não aparece','Add a track that is missing'],['Adicionar','Add'],['Remover da lista','Remove from list'],
 ['Importar / exportar','Import / export'],['Colar o JSON aqui','Paste the JSON here'],['e clicar em Importar:','and click Import:'],['Exportar meus itens','Export my items'],['Importar','Import'],
