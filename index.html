@@ -474,7 +474,12 @@ function bindOwn(){
   const r=doImport(j);save();draw();$('#msg').textContent='Importados: '+r.a+' pistas e '+r.b+' carros.';
   if(r.miss.length)$('#miss').textContent='Adicionados à lista (não aparecem neste calendário): '+r.miss.join('; ')}}
 function draw(keep){draw0(keep);if(typeof markLang==='function')markLang();if(st.lang==='en'&&typeof trNode==='function'&&document.body){startObs();trNode(document.body)}}
+let lastTab=null;
+function curWeek(){const t=new Date();t.setHours(0,0,0,0);let cur=1;
+ for(let n=1;n<=12;n++){const w=D.map(s=>s.weeks.find(x=>x.w===n)).find(Boolean);if(!w)continue;const d=new Date(w.date+'T00:00:00');if(d<=t)cur=n}
+ return cur}
 function draw0(keep){if(st.tab==='upd')st.tab='series';
+ if(st.tab==='week'&&lastTab!=='week')st.week=curWeek();lastTab=st.tab;
  $('#tabs').innerHTML=[['how','Como usar'],['series','Séries'],['week','Calendário por semana'],['guide','Guia de compra'],['dol','Dólares'],['own','Meus itens']].map(([k,l])=>`<button class="tab ${st.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;save();draw()});
  $('#sl').textContent=season();const v=$('#view');v.innerHTML={how:vHow,series:vSeries,week:vWeek,guide:vGuide,dol:vDol,own:vOwn}[st.tab]();
